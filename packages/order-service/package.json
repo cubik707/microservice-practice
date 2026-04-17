@@ -20,7 +20,8 @@
     "pino-http": "^10.0.0",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.0",
-    "@shopflow/shared": "*"
+    "@shopflow/shared": "*",
+    "dotenv": "^16.0.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",
