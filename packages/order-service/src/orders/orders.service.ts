@@ -14,7 +14,6 @@ import {
 } from '@shopflow/shared';
 import { Order, OrderStatus } from './order.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { PaymentSimulationService } from '../payment/payment-simulation.service';
 import { ProductServiceClient } from '../clients/product-service.client';
 
 @Injectable()
@@ -25,7 +24,6 @@ export class OrdersService implements OnModuleInit {
     @InjectRepository(Order)
     private readonly orderRepo: Repository<Order>,
     @Inject(BROKER_TOKEN) private readonly broker: IBroker,
-    private readonly paymentService: PaymentSimulationService,
     private readonly productClient: ProductServiceClient,
   ) {}
 
@@ -79,13 +77,8 @@ export class OrdersService implements OnModuleInit {
       eventType: 'order.processing',
       correlationId,
       timestamp,
-      payload: { orderId: saved.id },
+      payload: { orderId: saved.id, totalPrice },
     });
-
-    // Fire-and-forget: payment simulation runs async
-    this.paymentService
-      .simulatePayment(saved.id, correlationId, totalPrice)
-      .catch((err) => this.logger.error(err, 'Payment simulation error'));
 
     return saved;
   }

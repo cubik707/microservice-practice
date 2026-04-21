@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { OrderProcessingEvent } from '@shopflow/shared'; 
 import {
   BROKER_TOKEN,
   IBroker,
@@ -7,14 +8,29 @@ import {
 } from '@shopflow/shared';
 
 @Injectable()
-export class PaymentSimulationService {
-  private readonly logger = new Logger(PaymentSimulationService.name);
+export class PaymentService implements OnModuleInit {
+  private readonly logger = new Logger(PaymentService.name);
   private readonly delayMs: number;
   private readonly successRate: number;
 
   constructor(@Inject(BROKER_TOKEN) private readonly broker: IBroker) {
     this.delayMs = parseInt(process.env.PAYMENT_SIMULATION_DELAY_MS ?? '500', 10);
     this.successRate = parseFloat(process.env.PAYMENT_SIMULATION_SUCCESS_RATE ?? '0.8');
+  }
+
+  async onModuleInit(): Promise<void> {
+    await this.broker.connect();
+    await this.broker.subscribe<OrderProcessingEvent>(
+     'order.processing',
+      async (event) => {
+        await this.simulatePayment(
+          event.payload.orderId,
+          event.correlationId,
+          event.payload.totalPrice
+        );
+      }
+    );
+    this.logger.log('Subscribed to order.processing');
   }
 
   async simulatePayment(
