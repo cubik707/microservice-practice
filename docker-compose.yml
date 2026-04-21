@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     container_name: shopflow-postgres
     environment:
-      POSTGRES_USER: shopflow
-      POSTGRES_PASSWORD: shopflow
-      POSTGRES_DB: shopflow_orders
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5433:5432"
     volumes:
@@ -29,6 +29,25 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: shopflow-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - shopflow-rabbitmq-data:/var/lib/rabbitmq
+
 volumes:
   shopflow-postgres-data:
   shopflow-mongo-data:
+  shopflow-rabbitmq-data:

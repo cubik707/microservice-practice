@@ -7,9 +7,11 @@
     "build": "tsc"
   },
   "dependencies": {
+    "amqplib": "^1.0.3",
     "uuid": "^9.0.0"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/uuid": "^9.0.0",
     "typescript": "^5.0.0"
   }
