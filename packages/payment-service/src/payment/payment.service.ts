@@ -1,10 +1,10 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { OrderProcessingEvent } from '@shopflow/shared'; 
 import {
   BROKER_TOKEN,
   IBroker,
   PaymentCompletedEvent,
   PaymentFailedEvent,
+  OrderProcessingEvent
 } from '@shopflow/shared';
 
 @Injectable()
