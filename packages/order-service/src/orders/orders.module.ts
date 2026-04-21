@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BROKER_TOKEN, InMemoryBroker } from '@shopflow/shared';
+import { BROKER_TOKEN, InMemoryBroker, RabbitMQBroker } from '@shopflow/shared';
 import { Order } from './order.entity';
 import { OrdersService } from './orders.service';
 import { OrdersController } from './orders.controller';
@@ -16,7 +16,7 @@ import { ProductServiceClient } from '../clients/product-service.client';
     ProductServiceClient,
     {
       provide: BROKER_TOKEN,
-      useClass: InMemoryBroker,
+      useFactory: () => new RabbitMQBroker(process.env.RABBITMQ_URL!),
     },
   ],
 })
