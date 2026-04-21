@@ -1,0 +1,32 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/product-service/package.json ./packages/product-service/
+
+RUN npm ci --workspace=packages/shared --workspace=packages/product-service
+
+COPY packages/shared ./packages/shared
+COPY packages/product-service ./packages/product-service
+
+RUN npm run build --workspace=packages/shared
+RUN npm run build --workspace=packages/product-service
+
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/product-service/package.json ./packages/product-service/
+
+RUN npm ci --workspace=packages/shared --workspace=packages/product-service --omit=dev
+
+COPY --from=builder /usr/src/app/packages/shared/dist ./packages/shared/dist
+COPY --from=builder /usr/src/app/packages/product-service/dist ./packages/product-service/dist
+
+EXPOSE ${PORT}
+
+CMD ["node", "packages/product-service/dist/main"]

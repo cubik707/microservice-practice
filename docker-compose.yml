@@ -1,4 +1,53 @@
 services:
+
+  order-service:
+    build: 
+      context: .
+      dockerfile: packages/order-service/dockerfile
+    container_name: shopflow-order-service
+    env_file: ./packages/order-service/.env
+    environment:
+      DATABASE_URL: postgresql://shopflow:shopflow@postgres:5432/shopflow_orders
+      RABBITMQ_URL: amqp://shopflow:shopflow@rabbitmq:5672
+      PRODUCT_SERVICE_URL: http://product-service:3002
+      PAYMENT_SERVICE_URL: http://payment-service:3003
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  
+  product-service:
+    build: 
+      context: .
+      dockerfile: packages/product-service/dockerfile
+    container_name: shopflow-product-service
+    env_file: ./packages/product-service/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/shopflow_products
+      RABBITMQ_URL: amqp://shopflow:shopflow@rabbitmq:5672
+    ports:
+      - "3002:3002"
+    depends_on: 
+      mongo:
+        condition: service_healthy
+
+  payment-service:
+    build: 
+      context: .
+      dockerfile: packages/payment-service/dockerfile
+    container_name: shopflow-payment-service
+    env_file: ./packages/payment-service/.env
+    environment:
+      RABBITMQ_URL: amqp://shopflow:shopflow@rabbitmq:5672
+    ports:
+      - "3003:3003"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
     container_name: shopflow-postgres
