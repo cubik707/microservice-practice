@@ -15,6 +15,7 @@ export interface OrderProcessingEvent extends BrokerEvent {
   eventType: 'order.processing';
   payload: {
     orderId: string;
+    totalPrice: number;
   };
 }
 
